@@ -55,47 +55,19 @@ public class ScriptEscena1 : MonoBehaviour
 
     }
 
-    public void prepararSaltoPlayer1()
-    {
-        
-    }
-
-   
-
-    public void cambioColor()
-    {
-
-    }
-
-    public void efectoAterrizaje()
-    {
-
-    }
-
-    public void reboteFinal()
-    {
-
-    }
-
-    // player 2 y 3
 
 
-    public void prepararSaltoPlayer2()
-    {
-
-        
-    }
 
     public void SaltoPlayer2()
     {
         Sequence SequenceSaltoPlayer2 = DOTween.Sequence(); // creamos la sequence en una variable, no es necesario pero lo veo mas visual :)
 
-        SequenceSaltoPlayer2.Append(playerTransform2.DOScale(new Vector3(1.2f, 0.7f, 1.2f),0.2f)); // se prepara al saltar, se aplasta un poco
+        SequenceSaltoPlayer2.Append(playerTransform2.DOScale(new Vector3(1.2f, 0.7f, 1.2f),0.12f)); // se prepara al saltar, se aplasta un poco
 
-        SequenceSaltoPlayer2.Append(playerTransform2.DOScale(new Vector3(1f, 1f, 1f), 0.2f)); // recupera su forma
+        SequenceSaltoPlayer2.Append(playerTransform2.DOScale(new Vector3(1f, 1f, 1f), 0.12f)); // recupera su forma
 
-        SequenceSaltoPlayer2.Append(playerTransform2.DOJump(jumpTargetPlayer2.position, 1, 1, 2, false). // salta encima del player 3, que esta el target encima
-            Join(playerTransform2.DOScale(new Vector3(0.8f, 1.2f, 0.8f), 0.4f))
+        SequenceSaltoPlayer2.Append(playerTransform2.DOJump(jumpTargetPlayer2.position, 1.2f, 1, 1.2f, false). // salta encima del player 3, que esta el target encima
+            Join(playerTransform2.DOScale(new Vector3(0.8f, 1.2f, 0.8f), 0.25f))
             .Join(cameraTransform.DOShakePosition(0.5f, 0.3f, 10, 90, false, true)));
 
 
@@ -129,17 +101,24 @@ public class ScriptEscena1 : MonoBehaviour
 
     public void GolpeEntreJugadores()
     {
-        DOTween.Sequence().Append(playerTransform2.DOScale(new Vector3(1.4f, 0.5f, 1.4f), 0.1f))
-            .Join(playerTransform3.DOMoveY(playerTransform3.position.y - 0.25f, 0.1f)) // utilizamos el DoMove pero con la variación de Y para que solo se mueva hacia abajo
-            .Join(playerTransform3.DOScale(new Vector3(1.4f, 0.5f, 1.4f), 0.1f))
-            .Join(cameraTransform.DOShakePosition(0.5f, 0.3f, 10, 90, false, true))
-            .OnComplete(() => {
-                RetrocederJugador2();
-                playerTransform2.DOScale(new Vector3(1f, 1f, 1f), 0.2f);
-                
-            });
+        Sequence Golpe = DOTween.Sequence();
 
-    
+        // esta parte es la de que los jugadores se aplastan al recibir el golpe.
+        Golpe.Append(playerTransform2.DOScale(new Vector3(1.4f, 0.5f, 1.4f), 0.12f))
+            .Join(playerTransform3.DOMoveY(playerTransform3.position.y - 0.25f, 0.12f))
+            .Join(playerTransform3.DOScale(new Vector3(1.4f, 0.5f, 1.4f), 0.12f))
+            .Join(cameraTransform.DOShakePosition(0.35f, 0.2f, 10, 90, false, true));
+
+        // El jugador 2 recupera su escala.
+        Golpe.Append(playerTransform2.DOScale(Vector3.one, 0.01f));
+
+        // cuando termine, hace lo de retroceder
+        Golpe.OnComplete(() =>
+        {
+            RetrocederJugador2();
+        });
+
+
     }
 
 
