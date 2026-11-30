@@ -1,5 +1,6 @@
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ScriptEscena1 : MonoBehaviour
 {
@@ -31,6 +32,18 @@ public class ScriptEscena1 : MonoBehaviour
     [Header("Camara")]
     [SerializeField] private Transform cameraTransform;
 
+    [Header("Botones")]
+
+    [SerializeField] private Button botonPlay;
+    [SerializeField] private Button botonReset;
+
+
+
+    private Tween tweenPlayer1;
+    private Sequence SecuenciaSaltoPlayer2;
+    private Sequence SecuenciaGolpe;
+    private Sequence SecuenciaRetroceso;
+
 
     void Start()
     {
@@ -51,7 +64,7 @@ public class ScriptEscena1 : MonoBehaviour
     //jugador 1
     public void saltoPlayer1()
     {
-        playerTransform1.DOJump(jumpTargetPlayer1.position, 1, 1, 2, false);
+        tweenPlayer1 = playerTransform1.DOJump(jumpTargetPlayer1.position, 1, 1, 2, false);
 
     }
 
@@ -60,60 +73,42 @@ public class ScriptEscena1 : MonoBehaviour
 
     public void SaltoPlayer2()
     {
-        Sequence SequenceSaltoPlayer2 = DOTween.Sequence(); // creamos la sequence en una variable, no es necesario pero lo veo mas visual :)
+        SecuenciaSaltoPlayer2 = DOTween.Sequence(); // creamos la sequence en una variable, no es necesario pero lo veo mas visual :)
 
-        SequenceSaltoPlayer2.Append(playerTransform2.DOScale(new Vector3(1.2f, 0.7f, 1.2f),0.12f)); // se prepara al saltar, se aplasta un poco
+        SecuenciaSaltoPlayer2.Append(playerTransform2.DOScale(new Vector3(1.2f, 0.7f, 1.2f),0.12f)); // se prepara al saltar, se aplasta un poco
 
-        SequenceSaltoPlayer2.Append(playerTransform2.DOScale(new Vector3(1f, 1f, 1f), 0.12f)); // recupera su forma
+        SecuenciaSaltoPlayer2.Append(playerTransform2.DOScale(new Vector3(1f, 1f, 1f), 0.12f)); // recupera su forma
 
-        SequenceSaltoPlayer2.Append(playerTransform2.DOJump(jumpTargetPlayer2.position, 1.2f, 1, 1.2f, false). // salta encima del player 3, que esta el target encima
+        SecuenciaSaltoPlayer2.Append(playerTransform2.DOJump(jumpTargetPlayer2.position, 1.2f, 1, 1.2f, false). // salta encima del player 3, que esta el target encima
             Join(playerTransform2.DOScale(new Vector3(0.8f, 1.2f, 0.8f), 0.25f))
             .Join(cameraTransform.DOShakePosition(0.5f, 0.3f, 10, 90, false, true)));
 
 
 
-        SequenceSaltoPlayer2.Insert(1.1f, playerTransform2.DOScale(new Vector3(1f, 1f, 1f), 0.2f)); //utilizo insert para poder resetear el escale en el aire, 
-                                                                                                    // podria hacer otra sequencia con el reset y hacerle un join,
-                                                                                                    // pero pienso que es mas facil asi
+        SecuenciaSaltoPlayer2.Insert(1.1f, playerTransform2.DOScale(new Vector3(1f, 1f, 1f), 0.2f)); //utilizo insert para poder resetear el escale en el aire, 
+                                                                                                     // podria hacer otra sequencia con el reset y hacerle un join,
+                                                                                                     // pero pienso que es mas facil asi
 
 
-        SequenceSaltoPlayer2.OnComplete(() => { GolpeEntreJugadores(); });
+        SecuenciaSaltoPlayer2.OnComplete(() => { GolpeEntreJugadores(); });
 
-
-        // 3.Creamos otra secuencia para controlar la escala durante el salto.
-        //Sequence EscalaSalto = DOTween.Sequence();
-
-        // Se estira verticalmente.
-        //EscalaSalto.Append(
-        //    playerTransform2.DOScale(new Vector3(0.8f, 1.2f, 0.8f), 0.35f)
-        //);
-
-        // Recupera su forma mientras sigue en el aire.
-        // EscalaSalto.Append(
-        //     playerTransform2.DOScale(Vector3.one, 0.45f)
-        // );
-
-        // 4.Salta y ejecuta la otra secuencia simultáneamente.
-        // SequenceSaltoPlayer2.Append(
-        //     playerTransform2.DOJump(jumpTargetPlayer2.position, 1, 1, 2, false)
-        // );
     }
 
     public void GolpeEntreJugadores()
     {
-        Sequence Golpe = DOTween.Sequence();
+         SecuenciaGolpe = DOTween.Sequence();
 
         // esta parte es la de que los jugadores se aplastan al recibir el golpe.
-        Golpe.Append(playerTransform2.DOScale(new Vector3(1.4f, 0.5f, 1.4f), 0.12f))
+        SecuenciaGolpe.Append(playerTransform2.DOScale(new Vector3(1.4f, 0.5f, 1.4f), 0.12f))
             .Join(playerTransform3.DOMoveY(playerTransform3.position.y - 0.25f, 0.12f))
             .Join(playerTransform3.DOScale(new Vector3(1.4f, 0.5f, 1.4f), 0.12f))
             .Join(cameraTransform.DOShakePosition(0.35f, 0.2f, 10, 90, false, true));
 
         // El jugador 2 recupera su escala.
-        Golpe.Append(playerTransform2.DOScale(Vector3.one, 0.01f));
+        SecuenciaGolpe.Append(playerTransform2.DOScale(Vector3.one, 0.01f));
 
         // cuando termine, hace lo de retroceder
-        Golpe.OnComplete(() =>
+        SecuenciaGolpe.OnComplete(() =>
         {
             RetrocederJugador2();
         });
@@ -124,16 +119,51 @@ public class ScriptEscena1 : MonoBehaviour
 
     public void RetrocederJugador2()
     {
-        Sequence SequenceRetrocederJugadores = DOTween.Sequence();
+        Sequence SecuenciaRetroceso = DOTween.Sequence();
 
-        SequenceRetrocederJugadores.Append(playerTransform2.DOJump(spawnJugador2.position, 1, 2, 1.5f, false).SetEase(Ease.OutCubic));
+        SecuenciaRetroceso.Append(playerTransform2.DOJump(spawnJugador2.position, 1, 2, 1.5f, false).SetEase(Ease.OutCubic));
 
-        //SequenceRetrocederJugadores.Append(playerTransform3.)
+        SecuenciaRetroceso.OnComplete(() => // Cuando termine habilitamos el boton de play porque ya ha finalizado todo
+        {
+            botonPlay.interactable = true;
+        });
     }
 
+    public void Play()
+    {
+        Reset();
+        botonPlay.interactable = false;
 
+        saltoPlayer1();
+        SaltoPlayer2();
+    }
 
+    public void Reset()
+    {
+        // Detenemos todas las animaciones que se esten ahciendo
+        tweenPlayer1.Kill();
+        SecuenciaSaltoPlayer2.Kill();
+        SecuenciaGolpe.Kill();
+        SecuenciaRetroceso.Kill();
 
-    // hacer lo de la camara y cambiar el color de los jugadores 
+        // Recuperamos la posición y escala del jugador 1
+        playerTransform1.position = spawnJugador1.position;
+        playerTransform1.rotation = spawnJugador1.rotation;
+        playerTransform1.localScale = Vector3.one;
+
+        // Recuperamos la posición y escala del jugador 2
+        playerTransform2.position = spawnJugador2.position;
+        playerTransform2.rotation = spawnJugador2.rotation;
+        playerTransform2.localScale = Vector3.one;
+
+        // Recuperamos la posición y escala del jugador 3
+        playerTransform3.position = spawnJugador3.position;
+        playerTransform3.rotation = spawnJugador3.rotation;
+        playerTransform3.localScale = Vector3.one;
+
+        // Volvemos a habilitar el boton Play
+        botonPlay.interactable = true;
+    }
+
 
 }
