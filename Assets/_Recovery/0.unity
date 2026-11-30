@@ -853,6 +853,7 @@ MonoBehaviour:
   prefabJugador3: {fileID: 5038826407933943, guid: 042af47270005ea4187b7e48cd7ea5da, type: 3}
   spawnJugador2: {fileID: 736782127}
   spawnJugador3: {fileID: 862310097}
+  cameraTransform: {fileID: 330585546}
 --- !u!4 &841196480
 Transform:
   m_ObjectHideFlags: 0

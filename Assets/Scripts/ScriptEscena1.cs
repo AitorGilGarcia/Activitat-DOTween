@@ -28,6 +28,9 @@ public class ScriptEscena1 : MonoBehaviour
     private Transform playerTransform2; //guarda la referencia del jugador 2
     private Transform playerTransform3; //guarda la referencia del jugador 3 
 
+    [Header("Camara")]
+    [SerializeField] private Transform cameraTransform;
+
 
     void Start()
     {
@@ -92,7 +95,8 @@ public class ScriptEscena1 : MonoBehaviour
         SequenceSaltoPlayer2.Append(playerTransform2.DOScale(new Vector3(1f, 1f, 1f), 0.2f)); // recupera su forma
 
         SequenceSaltoPlayer2.Append(playerTransform2.DOJump(jumpTargetPlayer2.position, 1, 1, 2, false). // salta encima del player 3, que esta el target encima
-            Join(playerTransform2.DOScale(new Vector3(0.8f, 1.2f, 0.8f), 0.4f)));
+            Join(playerTransform2.DOScale(new Vector3(0.8f, 1.2f, 0.8f), 0.4f))
+            .Join(cameraTransform.DOShakePosition(0.5f, 0.3f, 10, 90, false, true)));
 
 
 
@@ -125,27 +129,32 @@ public class ScriptEscena1 : MonoBehaviour
 
     public void GolpeEntreJugadores()
     {
-        DOTween.Sequence().Append(playerTransform2.DOScale(new Vector3(1.4f, 0.5f, 1.4f), 0.4f))
-            .Join(playerTransform3.DOScale(new Vector3(1.4f, 0.5f, 1.4f), 0.4f));
+        DOTween.Sequence().Append(playerTransform2.DOScale(new Vector3(1.4f, 0.5f, 1.4f), 0.1f))
+            .Join(playerTransform3.DOMoveY(playerTransform3.position.y - 0.25f, 0.1f)) // utilizamos el DoMove pero con la variación de Y para que solo se mueva hacia abajo
+            .Join(playerTransform3.DOScale(new Vector3(1.4f, 0.5f, 1.4f), 0.1f))
+            .Join(cameraTransform.DOShakePosition(0.5f, 0.3f, 10, 90, false, true))
+            .OnComplete(() => {
+                RetrocederJugador2();
+                playerTransform2.DOScale(new Vector3(1f, 1f, 1f), 0.2f);
+                
+            });
 
+    
     }
 
-    //public void AplastarJugador3()
-    //{
-
-
-    //}
 
     public void RetrocederJugador2()
     {
+        Sequence SequenceRetrocederJugadores = DOTween.Sequence();
 
+        SequenceRetrocederJugadores.Append(playerTransform2.DOJump(spawnJugador2.position, 1, 2, 1.5f, false).SetEase(Ease.OutCubic));
 
+        //SequenceRetrocederJugadores.Append(playerTransform3.)
     }
 
-    public void RetrocederPlayer3()
-    {
 
 
-    }
+
+    // hacer lo de la camara y cambiar el color de los jugadores 
 
 }
