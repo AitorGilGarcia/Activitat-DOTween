@@ -718,9 +718,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd0f8b5438ca2824c9024cdc1ea6760c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScriptEscena1
-  jumpTarget: {fileID: 512583226}
+  jumpTargetPlayer1: {fileID: 0}
   prefabJugador1: {fileID: 8316614455412031909, guid: f3da3ae8658bdea44a596cc50bffbd92, type: 3}
   spawnJugador1: {fileID: 1979637476}
+  jumpTargetPlayer2: {fileID: 0}
+  prefabJugador2: {fileID: 0}
+  prefabJugador3: {fileID: 0}
+  spawnJugador2: {fileID: 0}
+  spawnJugador3: {fileID: 0}
+  cameraTransform: {fileID: 0}
+  botonPlay: {fileID: 0}
+  botonReset: {fileID: 0}
 --- !u!4 &1020753684
 Transform:
   m_ObjectHideFlags: 0

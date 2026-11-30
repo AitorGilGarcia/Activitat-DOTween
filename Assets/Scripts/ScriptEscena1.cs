@@ -38,20 +38,21 @@ public class ScriptEscena1 : MonoBehaviour
     [SerializeField] private Button botonReset;
 
 
-
+    // asignamos en una variable todas las sequencias que vamos a tener mas el tween, que este es el del player 1
     private Tween tweenPlayer1;
     private Sequence SecuenciaSaltoPlayer2;
     private Sequence SecuenciaGolpe;
     private Sequence SecuenciaRetroceso;
 
 
-    void Start()
+    void Start() // en el start instanciamos todos los prefabs y empezamos las sequencias llamando a sus metodos
     {
         // jugador 1
         GameObject jugador1 = Instantiate(prefabJugador1, spawnJugador1.position, spawnJugador1.rotation );
         playerTransform1 = jugador1.transform;
         saltoPlayer1();
 
+        // jugador 2 y 3
         GameObject jugador2 = Instantiate(prefabJugador2, spawnJugador2.position, spawnJugador2.rotation);
         playerTransform2 = jugador2.transform;
 
